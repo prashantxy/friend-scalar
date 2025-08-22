@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      String   // 'instructor' or 'student'
+  name      String?
+  createdAt DateTime @default(now())
+  courses   Course[] @relation("InstructorCourses")
+  progress  Progress[]
+}
+
+model Course {
+  id           Int        @id @default(autoincrement())
+  title        String
+  description  String?
+  instructorId Int
+  instructor   User       @relation("InstructorCourses", fields: [instructorId], references: [id])
+  lectures     Lecture[]
+  progress     Progress[]
+  createdAt    DateTime   @default(now())
+}
+
+model Lecture {
+  id        Int        @id @default(autoincrement())
+  title     String
+  type      String     // "reading" or "quiz"
+  content   String?
+  course    Course     @relation(fields: [courseId], references: [id])
+  courseId  Int
+  order     Int
+
+  // Opposite side of Progress <-> Lecture relation
+  completedBy Progress[] @relation("CompletedLectures")
+}
+
+model Progress {
+  id        Int        @id @default(autoincrement())
+  student   User       @relation(fields: [studentId], references: [id])
+  studentId Int
+  course    Course     @relation(fields: [courseId], references: [id])
+  courseId  Int
+  completedLectures Lecture[] @relation("CompletedLectures")
+  quizScores Json?   
+}
+ 
