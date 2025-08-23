@@ -10,8 +10,8 @@ datasource db {
 model User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
-  password  String
-  role      String   // 'instructor' or 'student'
+  password  String 
+  role      String   
   name      String?
   createdAt DateTime @default(now())
   courses   Course[] @relation("InstructorCourses")
@@ -32,13 +32,11 @@ model Course {
 model Lecture {
   id        Int        @id @default(autoincrement())
   title     String
-  type      String     // "reading" or "quiz"
+  type      String    
   content   String?
   course    Course     @relation(fields: [courseId], references: [id])
   courseId  Int
   order     Int
-
-  // Opposite side of Progress <-> Lecture relation
   completedBy Progress[] @relation("CompletedLectures")
 }
 
